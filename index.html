@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scientific calculator</title>
+  <meta name="description" content="A scientific calculator that runs in your browser.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23263238'/><path d='M8 11h16M8 21h16' stroke='%23f2a33a' stroke-width='4' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="calculator">
+    <h1 class="visually-hidden">Scientific calculator</h1>
+
+    <div class="screen">
+      <!-- inputmode="none" keeps a phone's own keyboard from covering the keypad. -->
+      <input id="expression" class="expression" type="text" inputmode="none" autocomplete="off"
+             autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="500"
+             aria-label="Expression" autofocus>
+      <output id="result" class="result" for="expression" aria-live="off">0</output>
+      <!-- Only finished answers are announced, not the preview shown while typing. -->
+      <div id="announcement" class="visually-hidden" role="status"></div>
+    </div>
+
+    <div class="modes">
+      <div class="angle" role="group" aria-label="Angle unit">
+        <button type="button" data-angle="deg" aria-pressed="true">Degrees</button>
+        <button type="button" data-angle="rad" aria-pressed="false">Radians</button>
+      </div>
+      <button type="button" id="inverse" class="inverse" aria-pressed="false">Inverse</button>
+    </div>
+
+    <!-- data-insert is typed into the expression; the data-inverse-* values replace
+         the key's label, text and spoken name while Inverse is on. -->
+    <div class="keypad">
+      <button type="button" class="fn" data-insert="sin(" data-inverse-label="sin⁻¹" data-inverse-insert="asin(" data-inverse-name="inverse sine" aria-label="sine">sin</button>
+      <button type="button" class="fn" data-insert="cos(" data-inverse-label="cos⁻¹" data-inverse-insert="acos(" data-inverse-name="inverse cosine" aria-label="cosine">cos</button>
+      <button type="button" class="fn" data-insert="tan(" data-inverse-label="tan⁻¹" data-inverse-insert="atan(" data-inverse-name="inverse tangent" aria-label="tangent">tan</button>
+      <button type="button" class="fn" data-insert="(" aria-label="open bracket">(</button>
+      <button type="button" class="fn" data-insert=")" aria-label="close bracket">)</button>
+
+      <button type="button" class="fn" data-insert="ln(" data-inverse-label="eˣ" data-inverse-insert="e^(" data-inverse-name="e to the power" aria-label="natural logarithm">ln</button>
+      <button type="button" class="fn" data-insert="log(" data-inverse-label="10ˣ" data-inverse-insert="10^(" data-inverse-name="ten to the power" aria-label="logarithm base 10">log</button>
+      <button type="button" class="fn" data-insert="√(" data-inverse-label="∛" data-inverse-insert="∛(" data-inverse-name="cube root" aria-label="square root">√</button>
+      <button type="button" class="fn" data-insert="^2" data-inverse-label="x³" data-inverse-insert="^3" data-inverse-name="cubed" aria-label="squared">x²</button>
+      <button type="button" class="fn" data-insert="^" data-inverse-label="ʸ√x" data-inverse-insert="^(1÷" data-inverse-name="to the power of one over" aria-label="to the power of">xʸ</button>
+
+      <button type="button" class="fn" data-insert="π" aria-label="pi">π</button>
+      <button type="button" class="fn" data-insert="e" aria-label="Euler's number e">e</button>
+      <button type="button" class="fn" data-insert="!" aria-label="factorial">x!</button>
+      <button type="button" class="fn" data-insert="%" aria-label="percent">%</button>
+      <button type="button" class="fn" data-insert="E" aria-label="times ten to the power">×10ˣ</button>
+
+      <button type="button" data-insert="7">7</button>
+      <button type="button" data-insert="8">8</button>
+      <button type="button" data-insert="9">9</button>
+      <button type="button" class="edit" data-action="backspace" aria-label="delete">⌫</button>
+      <button type="button" class="edit" data-action="clear" aria-label="clear">C</button>
+
+      <button type="button" data-insert="4">4</button>
+      <button type="button" data-insert="5">5</button>
+      <button type="button" data-insert="6">6</button>
+      <button type="button" class="op" data-insert="×" aria-label="times">×</button>
+      <button type="button" class="op" data-insert="÷" aria-label="divided by">÷</button>
+
+      <button type="button" data-insert="1">1</button>
+      <button type="button" data-insert="2">2</button>
+      <button type="button" data-insert="3">3</button>
+      <button type="button" class="op" data-insert="+" aria-label="plus">+</button>
+      <button type="button" class="op" data-insert="−" aria-label="minus">−</button>
+
+      <button type="button" data-insert="0">0</button>
+      <button type="button" data-insert="." aria-label="decimal point">.</button>
+      <button type="button" data-insert="Ans" aria-label="previous answer">Ans</button>
+      <button type="button" class="equals" data-action="equals" aria-label="equals">=</button>
+    </div>
+  </main>
+
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
