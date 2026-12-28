@@ -117,4 +117,4 @@ fails("no real answer", "deg", [
 
 fails("no real answer in radians", "rad", ["tan(pi/2)", "asin(2)"]);
 
-fails("mistyped input", "deg", ["", "()", "2+", "*3", "2+3)", "1.2.3", "foo(2)"]);
+fails("mistyped input", "deg", ["", "()", "2+", "*3", "2+3)", "1.2.3", "foo(2)", "2e3", "2e-3"]);
