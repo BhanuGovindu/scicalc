@@ -24,19 +24,26 @@ const Calc = (() => {
 
   const nearInteger = (x) => Math.abs(x - Math.round(x)) < 1e-12;
 
-  // If x is (up to rounding error) a whole number of right angles, returns that
-  // number modulo 4, otherwise null. This is what makes sin(π) exactly 0 and
-  // lets tan(90°) be reported as undefined.
-  function rightAngles(x, unit) {
-    const turns = x / (unit === "deg" ? 90 : Math.PI / 2);
-    const nearest = Math.round(turns);
-    if (nearest === 0) return x === 0 ? 0 : null;
-    const tolerance = Math.min(1e-9, 4 * Number.EPSILON * Math.abs(turns));
-    if (Math.abs(turns - nearest) > tolerance) return null;
-    return ((nearest % 4) + 4) % 4;
+  // Splits an angle into a whole number of right angles (modulo 4) and the rest,
+  // in radians. isMultiple is true when nothing is left but rounding error, which
+  // is what makes sin(π) exactly 0 and lets tan(90°) be reported as undefined.
+  function splitAngle(x, unit) {
+    const rightAngle = unit === "deg" ? 90 : Math.PI / 2;
+    // The remainder of a division by 360 is exact, so degrees work at any size.
+    const reduced = unit === "deg" ? x % 360 : x;
+    const count = Math.round(reduced / rightAngle);
+    const rest = reduced - count * rightAngle;
+    const rounding = 4 * Number.EPSILON * Math.abs(x);
+    // For very large angles rounding is too coarse to tell what was meant, so the
+    // angle is taken as it stands.
+    const isRounding = count !== 0 && rounding < 1e-9 && Math.abs(rest) <= rounding;
+    return {
+      quarter: ((count % 4) + 4) % 4,
+      rest: unit === "deg" ? (rest * Math.PI) / 180 : rest,
+      isMultiple: isRounding || (rest === 0 && (unit === "deg" || x === 0)),
+    };
   }
 
-  const toRadians = (x, unit) => (unit === "deg" ? ((x % 360) * Math.PI) / 180 : x);
   const fromRadians = (x, unit) => (unit === "deg" ? (x * 180) / Math.PI : x);
 
   // sin(30°) and cos(60°) come out one bit away from a half in floating point.
@@ -44,20 +51,25 @@ const Calc = (() => {
     Math.abs(Math.abs(y) - 0.5) < 2 * Number.EPSILON ? Math.sign(y) * 0.5 : y;
 
   function sin(x, unit) {
-    const quarter = rightAngles(x, unit);
-    return quarter === null ? tidyHalf(Math.sin(toRadians(x, unit))) : [0, 1, 0, -1][quarter];
+    const { quarter, rest, isMultiple } = splitAngle(x, unit);
+    if (isMultiple) return [0, 1, 0, -1][quarter];
+    // Math.sin reduces radians more accurately than the subtraction above.
+    if (unit === "rad") return tidyHalf(Math.sin(x));
+    return tidyHalf([Math.sin(rest), Math.cos(rest), -Math.sin(rest), -Math.cos(rest)][quarter]);
   }
 
   function cos(x, unit) {
-    const quarter = rightAngles(x, unit);
-    return quarter === null ? tidyHalf(Math.cos(toRadians(x, unit))) : [1, 0, -1, 0][quarter];
+    const { quarter, rest, isMultiple } = splitAngle(x, unit);
+    if (isMultiple) return [1, 0, -1, 0][quarter];
+    if (unit === "rad") return tidyHalf(Math.cos(x));
+    return tidyHalf([Math.cos(rest), -Math.sin(rest), -Math.cos(rest), Math.sin(rest)][quarter]);
   }
 
   function tan(x, unit) {
-    const quarter = rightAngles(x, unit);
-    if (quarter === null) return Math.tan(toRadians(x, unit));
-    if (quarter % 2 === 1) fail("tan is undefined at this angle");
-    return 0;
+    const { quarter, rest, isMultiple } = splitAngle(x, unit);
+    if (isMultiple) return quarter % 2 === 0 ? 0 : fail("tan is undefined at this angle");
+    if (unit === "rad") return Math.tan(x);
+    return quarter % 2 === 0 ? Math.tan(rest) : -1 / Math.tan(rest);
   }
 
   function add(a, b) {
@@ -176,6 +188,13 @@ const Calc = (() => {
       if (number) {
         i += number[0].length;
         if (number[2] === undefined && text[i] === "E") fail("Add a power of ten after E");
+        // "2e-3" is usually pasted scientific notation, but could be 2×e−3. Ask
+        // rather than give an answer that may not be the one that was meant.
+        const ambiguous = !number[2] && /^e([+\-−]?\d+)/.exec(text.slice(i));
+        if (ambiguous) {
+          const power = ambiguous[1].replace("-", "−");
+          fail(`Write ${number[0]}E${power} for a power of ten, or ${number[0]}×e for Euler's number`);
+        }
         const value = Number(number[0].replace("−", "-"));
         if (!Number.isFinite(value)) fail("Number is too large");
         tokens.push({ type: "number", value, text: number[0] });
@@ -329,12 +348,8 @@ const Calc = (() => {
 
     function unexpected() {
       const token = tokens[position];
-      const previous = tokens[position - 1];
       if (token.type === ")") fail("There is a ) without a matching (");
       if (token.type === ",") fail("Leave commas out of numbers");
-      if (token.type === "number" && previous?.text === "e") {
-        fail(`For powers of ten use a capital E, like 2E${token.text}`);
-      }
       fail(`Missing an operator before ${token.text}`);
     }
 

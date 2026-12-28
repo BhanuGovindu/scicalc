@@ -102,6 +102,26 @@ test("trigonometry in radians", () => {
   fails({ "tan(π/2)": /undefined/ }, rad);
 });
 
+test("trigonometry of large angles and in every quadrant", () => {
+  shows({
+    "sin(1E20)": "−0.98480775301221",
+    "sin(3600000180)": "0",
+    "cos(90-2^-20)-sin(2^-20)": "0",
+    "tan(135)": "−1",
+    "cos(200)": "−0.93969262078591",
+    "sin(-100)": "−0.98480775301221",
+  });
+  shows(
+    {
+      "sin(1E16)": "0.77968800660698",
+      "cos(1E16)": "−0.62616819813309",
+      "tan(1E16)": "−1.2451734357184",
+      "sin(1000π)": "0",
+    },
+    { angle: "rad" }
+  );
+});
+
 test("logarithms, constants, factorials and percent", () => {
   shows({
     "ln(e)": "1",
@@ -125,13 +145,14 @@ test("scientific notation is a capital E", () => {
     "2E3": "2000",
     "1.5E-3": "0.0015",
     "1.5E−3": "0.0015",
-    "2e+3": "8.4365636569181",
+    "2×e+3": "8.4365636569181",
+    "2e^2": "14.778112197861",
     "20!": "2.4329020081766E18",
     "1E-9": "1E−9",
     "0.0001": "0.0001",
     "123456789012345.5": "1.2345678901235E14",
   });
-  fails({ "2e3": /capital E/, "2E": /power of ten/, "2E+": /power of ten/ });
+  fails({ "2e3": /Write 2E3 for/, "2e-3": /Write 2E−3 for/, "2E": /power of ten/, "2E+": /power of ten/ });
 });
 
 test("formatted results can be typed back in", () => {
